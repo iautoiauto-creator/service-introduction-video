@@ -1,6 +1,13 @@
 import React from "react";
-import { AbsoluteFill, Sequence } from "remotion";
-import { COLORS, FONT_FAMILY, SCENES } from "./theme";
+import {
+  AbsoluteFill,
+  Audio,
+  interpolate,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
+import { COLORS, FONT_FAMILY, SCENES, VIDEO } from "./theme";
 import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
 import { Scene3 } from "./scenes/Scene3";
@@ -15,6 +22,23 @@ import { Scene4 } from "./scenes/Scene4";
  * Scene 4: アウトロ・CTA               720〜900F  (24〜30秒)
  * ========================================================================= */
 
+/* -------------------------------------------------------------------------
+ * BGM：動画全体に挿入。基本音量 0.3、末尾はフェードアウトで終える。
+ * ----------------------------------------------------------------------- */
+const BASE_VOLUME = 0.3;
+const FADE_OUT_FRAMES = 60; // 終了2秒前からフェードアウト
+
+const Bgm: React.FC = () => {
+  const frame = useCurrentFrame();
+  const volume = interpolate(
+    frame,
+    [VIDEO.durationInFrames - FADE_OUT_FRAMES, VIDEO.durationInFrames],
+    [BASE_VOLUME, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  return <Audio src={staticFile("audio/gardencity.mp3")} volume={volume} />;
+};
+
 export const ServiceIntroductionVideo: React.FC = () => {
   return (
     <AbsoluteFill
@@ -23,6 +47,8 @@ export const ServiceIntroductionVideo: React.FC = () => {
         fontFamily: FONT_FAMILY,
       }}
     >
+      {/* BGM（全編・音量0.3・末尾フェードアウト） */}
+      <Bgm />
       {/* 全体を包む微細なビネット（高級感の演出） */}
       <AbsoluteFill
         style={{
